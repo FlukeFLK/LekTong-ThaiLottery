@@ -47,7 +47,7 @@ GitHub Actions (`.github/workflows/update.yml`) ดึงผลงวดให�
 | ไฟล์ | หน้าที่ |
 |---|---|
 | `lottery.py` | ดึงข้อมูล คำนวณสถิติและคำทำนาย แล้วเขียน `static/data/` |
-| `frontend/` | หน้าเว็บ (React, Vite, Tailwind CSS) กติกาตรวจรางวัลอยู่ใน `src/lottery.js` |
+| `frontend/` | หน้าเว็บ (React, Vite, Tailwind CSS, three.js) ฉาก 3 มิติอยู่ใน `src/scene.js` กติกาตรวจรางวัลอยู่ใน `src/lottery.js` |
 | `static/` | หน้าเว็บที่ build แล้ว และข้อมูลจาก `lottery.py` ใน `static/data/` ห้ามแก้โดยตรง |
 | `wrangler.jsonc` | ค่าสำหรับนำขึ้น Cloudflare |
 | `test_lottery.py` | เทสต์ของ `lottery.py` (เทสต์หน้าเว็บอยู่ใน `frontend/src/`) |

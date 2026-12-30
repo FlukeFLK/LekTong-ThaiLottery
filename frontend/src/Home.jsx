@@ -2,8 +2,9 @@ import { ArrowRight, ChevronLeft, ChevronRight, Flame, Hourglass, LayoutGrid, Sp
 import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { day, useData, useWide } from './lib.js'
+import Machine from './Machine.jsx'
 import { PAGES } from './pages.jsx'
-import { Async, Balls } from './ui.jsx'
+import { Async, Balls, MotionToggle } from './ui.jsx'
 import Wheel from './Wheel.jsx'
 
 // สีการ์ดเป็นของตกแต่ง วนตามลำดับ ไม่ได้สื่อความหมาย
@@ -32,9 +33,10 @@ export default function Home() {
 
 function Hero({ draw }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#2c2620] via-[#5d421f] to-[#c98a3a] p-6 sm:p-10">
-      <Wheel className="absolute -right-24 -bottom-28 size-72 opacity-35 sm:-right-10 sm:-bottom-16 sm:size-96 sm:opacity-100" />
-      <div className="relative">
+    <section className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#2c2620] via-[#4a2c14] to-[#7a4313] p-6 sm:p-10">
+      <Machine className="absolute -right-24 -bottom-16 size-64 opacity-60 sm:inset-y-0 sm:right-0 sm:bottom-auto sm:h-full sm:w-[46%] sm:opacity-100"
+        fallback={<Wheel className="absolute -right-24 -bottom-28 size-72 opacity-35 sm:-right-10 sm:-bottom-16 sm:size-96 sm:opacity-100" />} />
+      <div className="pointer-events-none relative *:pointer-events-auto">
         <p className="inline-flex items-center gap-2 rounded-lg bg-black/30 px-3 py-1.5 text-sm font-medium"><Ticket className="size-4 text-gold" aria-hidden />งวด {day(draw.date)}</p>
         <h1 className="mt-4 text-2xl leading-snug font-semibold sm:text-4xl sm:leading-snug">รางวัลที่ 1</h1>
         <div className="mt-3"><Balls number={draw.first[0]} /></div>
@@ -43,7 +45,8 @@ function Hero({ draw }) {
             <div key={label}><dt className="text-sm text-white/80">{label}</dt><dd className="text-xl font-semibold tracking-wider tabular-nums">{numbers.join('  ')}</dd></div>
           ))}
         </dl>
-        <a href="#check" className="gold mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl px-6 transition hover:brightness-110">ตรวจรางวัล<ArrowRight className="size-5" aria-hidden /></a>
+        <a href="#check" className="gold mt-7 mr-3 inline-flex min-h-12 items-center gap-2 rounded-xl px-6 transition hover:brightness-110">ตรวจรางวัล<ArrowRight className="size-5" aria-hidden /></a>
+        <MotionToggle className="mt-3" />
       </div>
     </section>
   )

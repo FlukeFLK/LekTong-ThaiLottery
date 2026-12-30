@@ -1,19 +1,26 @@
 import { Clover, House } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import Home, { Highlights } from './Home.jsx'
-import { useData, useRoute } from './lib.js'
+import { useEffect } from 'react'
+import { hideLoader, still, useData, useRoute } from './lib.js'
 import { PAGES } from './pages.jsx'
 import { Async } from './ui.jsx'
+import Welcome from './Welcome.jsx'
 
-const NAV = [['', { label: 'หน้าแรก', icon: House }], ...Object.entries(PAGES)]
+const NAV = [['home', { label: 'หน้าแรก', icon: House }], ...Object.entries(PAGES)]
 
 export default function App() {
   const route = useRoute()
+  return <MotionConfig reducedMotion={still() ? 'always' : 'never'}>{route.page ? <Site route={route} /> : <Welcome />}</MotionConfig>
+}
+
+function Site({ route }) {
+  useEffect(hideLoader, [])
   const meta = useData('meta')
-  const page = PAGES[route.page] ? route.page : ''
+  const page = PAGES[route.page] ? route.page : 'home'
   const View = PAGES[page]?.view
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <div className="mx-auto flex max-w-[1760px] gap-6 px-4 pb-28 lg:pb-8">
         <Sidebar page={page} />
         <div className="min-w-0 flex-1">
@@ -31,11 +38,11 @@ export default function App() {
           <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[.7rem] leading-tight ${page === id ? 'text-gold' : 'text-soft'}`}><Icon className="size-5" aria-hidden />{label.replace('งวดหน้า', '')}</a>
         ))}
       </nav>
-    </MotionConfig>
+    </>
   )
 }
 
-const Logo = () => <a href="#" className="flex items-center gap-2 text-xl font-semibold"><Clover className="size-6 text-gold" aria-hidden /><span>เลข<span className="text-gold">ทอง</span></span></a>
+const Logo = () => <a href="#home" className="flex items-center gap-2 text-xl font-semibold"><Clover className="size-6 text-gold" aria-hidden /><span>เลข<span className="text-gold">ทอง</span></span></a>
 
 function Sidebar({ page }) {
   return (

@@ -6,8 +6,26 @@
     <meta name="theme-color" content="#1a191e" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='%23ffc470'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Ccircle cx='21' cy='11' r='7'/%3E%3Ccircle cx='11' cy='21' r='7'/%3E%3Ccircle cx='21' cy='21' r='7'/%3E%3C/svg%3E" />
     <title>เลขทอง – ตรวจและวิเคราะห์สลากกินแบ่งรัฐบาล</title>
+    <script>
+      // ภาพนิ่งหรือเคลื่อนไหว: ตามที่ผู้ใช้กดเลือก ถ้าไม่เคยเลือกให้ตามค่าของเครื่อง
+      let motion
+      try { motion = localStorage.getItem('motion') } catch {}
+      if (motion ? motion === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.still = ''
+    </script>
+    <style>
+      /* หน้าโหลด: อยู่ใน HTML จึงขึ้นทันทีก่อนที่ JavaScript และ three.js จะมาถึง */
+      #loader { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; background: #1a191e; color: #f6f3ee; font: 500 1rem Prompt, system-ui, sans-serif; transition: opacity .5s; }
+      #loader.done { opacity: 0; pointer-events: none; }
+      #loader i { display: block; width: 6rem; height: 6rem; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 25%, #fff0d0, #ffc470 45%, #b5651a); animation: hop .7s cubic-bezier(.3, 0, .6, 1) infinite alternate; }
+      #loader b { display: block; width: 1em; margin: auto; font: 600 3rem/6rem Prompt, system-ui, sans-serif; color: #2b1a05; text-align: center; overflow-wrap: anywhere; animation: roll 3s steps(10) infinite; }
+      #loader u { width: 5rem; height: .6rem; margin: .4rem 0 1.5rem; border-radius: 50%; background: #0008; animation: shade .7s cubic-bezier(.3, 0, .6, 1) infinite alternate; }
+      @keyframes hop { from { transform: translateY(-3.5rem) } 90% { transform: none } to { transform: scale(1.08, .92) translateY(.25rem) } }
+      @keyframes shade { from { transform: scale(.5); opacity: .4 } }
+      @keyframes roll { to { transform: translateY(-100%) } }
+    </style>
   </head>
   <body>
+    <div id="loader" role="status"><i aria-hidden="true"><b>0123456789</b></i><u aria-hidden="true"></u>กำลังโหลด…</div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

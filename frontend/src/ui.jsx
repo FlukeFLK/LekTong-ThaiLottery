@@ -1,5 +1,6 @@
-import { ChevronDown, CircleAlert, LoaderCircle } from 'lucide-react'
+import { ChevronDown, CircleAlert, LoaderCircle, Pause, Play } from 'lucide-react'
 import { motion } from 'motion/react'
+import { still } from './lib.js'
 
 export function Panel({ icon: Icon, title, children }) {
   return (
@@ -68,4 +69,14 @@ export function Balls({ number }) {
       ))}
     </span>
   )
+}
+
+/** ปุ่มเล่น/หยุดภาพเคลื่อนไหวทั้งเว็บ จำค่าไว้ในเบราว์เซอร์ */
+export function MotionToggle({ className }) {
+  const [Icon, label, next] = still() ? [Play, 'เล่นภาพเคลื่อนไหว', 'on'] : [Pause, 'หยุดภาพเคลื่อนไหว', 'off']
+  const toggle = () => {
+    try { localStorage.setItem('motion', next) } catch { return }
+    location.reload()
+  }
+  return <button onClick={toggle} className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-black/40 px-4 text-sm hover:bg-black/60 ${className}`}><Icon className="size-4 text-gold" aria-hidden />{label}</button>
 }

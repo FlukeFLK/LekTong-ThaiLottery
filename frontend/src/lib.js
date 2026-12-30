@@ -47,3 +47,15 @@ export function useRoute() {
   }, [])
   return route
 }
+
+/** วินาทีที่กล้องพุ่งเข้าโถก่อนเข้าหน้าหลัก */
+export const DIVE = 0.9
+/** ผู้ใช้ต้องการภาพนิ่ง (index.html เป็นคนตั้งค่า) */
+export const still = () => 'still' in document.documentElement.dataset
+
+/** ปิดหน้าโหลดที่อยู่ใน index.html */
+export function hideLoader() {
+  const loader = document.getElementById('loader')
+  loader?.classList.add('done')
+  setTimeout(() => loader?.remove(), 600)
+}
