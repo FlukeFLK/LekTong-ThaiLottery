@@ -120,8 +120,9 @@ export async function createMachine(canvas, { number = '', offset = false, still
     const aspect = w / h, wide = aspect > 1
     renderer.setSize(w, h, false)
     camera.aspect = aspect
-    distance = Math.max(offset ? 6 : 5.4, 5.1 / aspect)
-    if (offset) machine.position.set(wide ? Math.min(0.5 * aspect, 0.95) : 0, wide ? 0.2 : 0.2 * distance * 0.63, 0)
+    distance = Math.max(offset ? 6 : 5.4, (offset && wide ? 8.3 : 5.1) / aspect)
+    // 0.315 = tan(มุมกล้อง/2): ชิดขวาให้พ้นข้อความซึ่งกว้าง 42% ของจอ โดยรางไม่ตกขอบ
+    if (offset) machine.position.set(wide ? Math.min(distance * aspect * 0.315 - 1.75, 0.95) : 0, wide ? 0.2 : 0.2 * distance * 0.63, 0)
     else machine.position.set(0, 0.2, 0)
     camera.updateProjectionMatrix()
     draw()
