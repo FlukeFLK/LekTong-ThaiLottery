@@ -12,7 +12,7 @@ export default function Donate() {
         <div className="flex items-start gap-3">
           <div className="mr-auto">
             <h2 id="donate-title" className="font-semibold">เลี้ยงกาแฟผู้พัฒนา</h2>
-            <p className="text-sm text-soft">สแกนด้วยแอปธนาคาร ใส่จำนวนได้ตามใจ</p>
+            <p className="text-sm text-soft">สแกนด้วยแอปธนาคารเพื่อโอน</p>
           </div>
           <button popoverTarget="donate" popoverTargetAction="hide" aria-label="ปิด" className="-mt-1.5 -mr-1.5 grid size-11 shrink-0 place-items-center rounded-xl hover:bg-raised"><X className="size-5" aria-hidden /></button>
         </div>
