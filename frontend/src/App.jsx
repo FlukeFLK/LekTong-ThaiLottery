@@ -1,5 +1,6 @@
 import { Clover, House } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
+import Donate from './Donate.jsx'
 import Home, { Highlights } from './Home.jsx'
 import { useEffect } from 'react'
 import { hideLoader, still, useData, useRoute } from './lib.js'
@@ -21,7 +22,7 @@ function Site({ route }) {
   const View = PAGES[page]?.view
   return (
     <>
-      <div className="mx-auto flex max-w-[1760px] gap-6 px-4 pb-28 lg:pb-8">
+      <div className="mx-auto flex max-w-[1760px] gap-6 px-4 pb-40 lg:pb-24">
         <Sidebar page={page} />
         <div className="min-w-0 flex-1">
           <Topbar />
@@ -33,6 +34,7 @@ function Site({ route }) {
           </div>
         </div>
       </div>
+      <Donate />
       <nav aria-label="เมนูหลัก" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {NAV.map(([id, { label, icon: Icon }]) => (
           <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[.7rem] leading-tight ${page === id ? 'text-gold' : 'text-soft'}`}><Icon className="size-5" aria-hidden />{label.replace('งวดหน้า', '')}</a>
