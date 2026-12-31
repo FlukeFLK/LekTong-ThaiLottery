@@ -1,19 +1,18 @@
-// เครื่องออกรางวัล 3 มิติ โหลดแยกจากหน้าเว็บหลักเพราะ three.js ใหญ่
+// เครื่องออกรางวัล 3 มิติ ทำงานใน Web Worker (ดู Machine.jsx) หน้าเว็บจึงไม่ค้างระหว่างเตรียมและวาดภาพ
 import {
   ACESFilmicToneMapping, CanvasTexture, CapsuleGeometry, CustomBlending, DirectionalLight, Group, LatheGeometry, MathUtils, Mesh,
   MeshBasicMaterial, MeshStandardMaterial, OneFactor, PerspectiveCamera, PMREMGenerator, Quaternion, Scene, SphereGeometry, SRGBColorSpace,
   TorusGeometry, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { DIVE } from './lib.js'
+import font from '@fontsource/prompt/files/prompt-latin-600-normal.woff2?url'
 import { RADIUS, makeBalls, step } from './tumble.js'
 
 const { lerp, clamp } = MathUtils
 const ease = t => 1 - (1 - clamp(t, 0, 1)) ** 3
 
 function ballTexture(digit, skin, disc, ink) {
-  const c = document.createElement('canvas')
-  c.width = 512; c.height = 256
+  const c = new OffscreenCanvas(512, 256)
   const g = c.getContext('2d')
   g.fillStyle = skin; g.fillRect(0, 0, 512, 256)
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 92px Prompt, sans-serif'
@@ -27,14 +26,13 @@ function ballTexture(digit, skin, disc, ink) {
 }
 
 /**
- * วาดเครื่องลงใน canvas; number = เลขที่เรียงบนรางหน้าเครื่อง (ไม่ใส่ก็ได้)
+ * วาดเครื่องลงใน canvas; size = [กว้าง, สูง, devicePixelRatio], number = เลขที่เรียงบนรางหน้าเครื่อง (ไม่ใส่ก็ได้)
  * offset = จอเต็มหน้า ให้เครื่องหลบข้อความ, still = ภาพนิ่งสำหรับคนที่ปิดภาพเคลื่อนไหว
  */
-export async function createMachine(canvas, { number = '', offset = false, still = false }) {
-  await document.fonts.load('600 92px Prompt', '0123456789')
+async function createMachine(canvas, { size, number = '', offset = false, still = false }) {
+  fonts.add(await new FontFace('Prompt', `url(${font})`, { weight: 600 }).load())
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   const scene = new Scene(), camera = new PerspectiveCamera(35, 1, 0.05, 60), machine = new Group()
   const pmrem = new PMREMGenerator(renderer)
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
@@ -81,7 +79,7 @@ export async function createMachine(canvas, { number = '', offset = false, still
   }
 
   const pointer = new Vector2(), look = new Vector2(), axis = new Vector3(), spin = new Quaternion()
-  let time = 0, last = 0, gust = 0, diving = 0, distance = 6
+  let time = 0, last = 0, gust = 0, diving = 0, dive = 1, distance = 6
 
   function draw() {
     const born = still ? 1 : ease(time / 1.4)
@@ -96,7 +94,7 @@ export async function createMachine(canvas, { number = '', offset = false, still
       mesh.scale.setScalar(lerp(0.4, 1.12, t))
     })
     lamps.forEach((lamp, i) => lamp.material.color.set(still || (i + Math.floor(time * 5)) % 4 ? '#ffb95e' : '#ffffff'))
-    const t = diving ? clamp((time - diving) / DIVE, 0, 1) ** 2 : 0
+    const t = diving ? clamp((time - diving) / dive, 0, 1) ** 2 : 0
     camera.position.set(lerp(0, machine.position.x, t), lerp(0, machine.position.y, t), lerp(distance, 0.2, t))
     renderer.render(scene, camera)
   }
@@ -114,10 +112,10 @@ export async function createMachine(canvas, { number = '', offset = false, still
     draw()
   }
 
-  function resize() {
-    const { clientWidth: w, clientHeight: h } = canvas
+  function resize(w, h, ratio) {
     if (!w || !h) return
     const aspect = w / h, wide = aspect > 1
+    renderer.setPixelRatio(Math.min(ratio, 2))
     renderer.setSize(w, h, false)
     camera.aspect = aspect
     distance = Math.max(offset ? 6 : 5.4, (offset && wide ? 8.3 : 5.1) / aspect)
@@ -129,25 +127,25 @@ export async function createMachine(canvas, { number = '', offset = false, still
   }
 
   if (still) for (let i = 0; i < 300; i++) step(balls, 1 / 60, 0.8)
-  const sized = new ResizeObserver(resize)
-  sized.observe(canvas)
-  // หยุดวาดเมื่อเลื่อนพ้นจอ
-  const seen = new IntersectionObserver(([e]) => { last = performance.now(); renderer.setAnimationLoop(e.isIntersecting && !still ? frame : null) })
-  seen.observe(canvas)
-  const move = e => { if (e.pointerType === 'mouse') pointer.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) } // นิ้วแตะไม่มีตำแหน่งค้างให้หันตาม
-  const blow = () => { gust = 1.6 }
-  if (!still) { addEventListener('pointermove', move); canvas.addEventListener('pointerdown', blow) }
+  resize(...size)
 
   return {
-    dive() { diving = time || 1e-6; gust = 1.5 },
-    dispose() {
-      sized.disconnect(); seen.disconnect()
-      removeEventListener('pointermove', move); canvas.removeEventListener('pointerdown', blow)
-      renderer.setAnimationLoop(null)
-      scene.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose() })
-      scene.environment.dispose()
-      renderer.dispose()
-    },
+    resize,
+    play(on) { last = performance.now(); renderer.setAnimationLoop(on && !still ? frame : null) },
+    look(x, y) { pointer.set(x, y) },
+    blow() { gust = 1.6 },
+    dive(seconds) { diving = time || 1e-6; dive = seconds; gust = 1.5 },
   }
 }
 
+// ข้อความจากหน้าเว็บ: ['create', canvas, options] แล้วตามด้วย [ชื่อคำสั่ง, ...ค่า]
+let machine
+onmessage = async ({ data: [command, ...args] }) => {
+  try {
+    if (command === 'create') { await (machine = createMachine(...args)); postMessage('ready') }
+    else (await machine)[command](...args)
+  } catch (e) {
+    console.warn(e)
+    postMessage('failed')
+  }
+}
