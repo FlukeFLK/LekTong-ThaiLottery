@@ -1,7 +1,7 @@
 name: ดึงผลงวดใหม่
 on:
   schedule:
-    - cron: "0 10 1,2,16,17 * *" # 17:00 น. เวลาไทย; วันที่ 2 และ 17 เผื่องวดเลื่อนหรือผล N3 มาช้า
+    - cron: "37 9-11 1,2,16,17 * *" # 16:37, 17:37, 18:37 น. เวลาไทย; หลายรอบและเลี่ยงต้นชั่วโมงเพราะ GitHub เริ่มช้าได้ วันที่ 2 และ 17 เผื่องวดเลื่อนหรือผล N3 มาช้า
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main # รอบที่ต่อคิวอยู่ต้องเห็นงวดที่รอบก่อนเพิ่ง push
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
